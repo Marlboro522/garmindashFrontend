@@ -25,6 +25,8 @@ export default async (request, context) => {
     if (process.env.TELEMETRY_API_TOKEN) {
       headers.Authorization = `Bearer ${process.env.TELEMETRY_API_TOKEN}`;
     }
+    console.log("Netlify context IP:", context?.ip);
+    console.log("Forwarding X-Real-IP:", headers["X-Real-IP"]);
     const upstream = await fetch(url, {
       method: "GET",
       headers,
