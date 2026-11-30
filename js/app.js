@@ -1,5 +1,5 @@
-import { USE_MOCK_DATA, getTelemetry } from "./api.js";
-import { renderDashboard, renderError } from "./render.js";
+import { USE_MOCK_DATA, getTelemetry } from './api.js';
+import { renderDashboard, renderError } from './render.js';
 
 async function initialize() {
   try {
