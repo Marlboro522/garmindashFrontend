@@ -1,33 +1,54 @@
 // The browser calls this same-origin function; only the function contacts Go.
-export default async (request) => {
-  if (request.method !== 'GET') {
-    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET' } });
+export default async (request, context) => {
+  if (request.method !== "GET") {
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: { Allow: "GET" },
+    });
   }
 
   const url = process.env.TELEMETRY_API_URL;
   if (!url) {
-    return Response.json({ error: 'Telemetry backend not configured' }, { status: 503 });
+    return Response.json(
+      { error: "Telemetry backend not configured" },
+      { status: 503 },
+    );
   }
 
   try {
-    const headers = { Accept: 'application/json' };
+    const headers = { Accept: "application/json" };
+
+    if (context.ip) {
+      headers["X-Real-IP"] = context.ip;
+    }
     // Optional backend secret, configured in Netlify environment variables.
     if (process.env.TELEMETRY_API_TOKEN) {
       headers.Authorization = `Bearer ${process.env.TELEMETRY_API_TOKEN}`;
     }
     const upstream = await fetch(url, {
-      method: 'GET', headers, signal: AbortSignal.timeout(10000)
+      method: "GET",
+      headers,
+      signal: AbortSignal.timeout(10000),
     });
     if (!upstream.ok) {
-      return Response.json({ error: 'Telemetry backend unavailable' }, { status: 502 });
+      return Response.json(
+        { error: "Telemetry backend unavailable" },
+        { status: 502 },
+      );
     }
     const data = await upstream.json();
-    if (!data || typeof data !== 'object' || !data.metrics || !data.history) {
-      return Response.json({ error: 'Unexpected backend response' }, { status: 502 });
+    if (!data || typeof data !== "object" || !data.metrics || !data.history) {
+      return Response.json(
+        { error: "Unexpected backend response" },
+        { status: 502 },
+      );
     }
-    return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error('Telemetry proxy failure:', error);
-    return Response.json({ error: 'Failed to retrieve telemetry' }, { status: 502 });
+    console.error("Telemetry proxy failure:", error);
+    return Response.json(
+      { error: "Failed to retrieve telemetry" },
+      { status: 502 },
+    );
   }
 };
