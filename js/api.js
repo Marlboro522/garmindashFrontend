@@ -1,4 +1,5 @@
-// Set to false when the Netlify Function can reach your Go backend.
+// True: mock data
+// false: contact backend
 export const USE_MOCK_DATA = false;
 
 const DATA_URL = USE_MOCK_DATA
