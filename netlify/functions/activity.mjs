@@ -21,10 +21,6 @@ export default async (request, context) => {
     if (context.ip) {
       headers["X-Real-IP"] = context.ip;
     }
-    // Optional backend secret, configured in Netlify environment variables.
-    if (process.env.TELEMETRY_API_TOKEN) {
-      headers.Authorization = `Bearer ${process.env.TELEMETRY_API_TOKEN}`;
-    }
     const upstream = await fetch(url, {
       method: "GET",
       headers,
